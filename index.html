@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WOLFAITH | The Chosen: Bethesda</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700;900&family=Playfair+Display:ital,wght@0,400;0,600;0,800;1,400;1,600&display=swap');
+        
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background: linear-gradient(135deg, #1a0f0f 0%, #0a0a0a 50%, #050505 100%);
+            color: #f4f4f5; 
+            overflow: hidden; 
+            margin: 0;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* Classic Bible Fonts */
+        .font-serif-classic { font-family: 'Playfair Display', serif; }
+        .font-sans-ui { font-family: 'Inter', sans-serif; }
+
+        /* Color Tokens */
+        .text-sacred-gold { color: #D4AF37; }
+        .bg-sacred-gold { background-color: #D4AF37; }
+        .border-sacred-gold { border-color: #D4AF37; }
+        .bg-burgundy { background-color: #722F37; }
+
+        /* Leather Texture Overlay */
+        .leather-overlay {
+            position: absolute; inset: 0;
+            background-image: url("https://www.transparenttextures.com/patterns/dark-leather.png");
+            opacity: 0.25; mix-blend-mode: overlay; pointer-events: none; z-index: 0;
+        }
+
+        /* Divine Light Glow */
+        .divine-glow {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 90vw; height: 90vw; border-radius: 50%;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.08) 0%, transparent 60%);
+            pointer-events: none; z-index: 0;
+        }
+
+        /* Gold Foil Border Frame */
+        .gold-foil-frame {
+            position: fixed; inset: 12px; pointer-events: none; z-index: 50;
+            border: 2px solid rgba(212, 175, 55, 0.2);
+            outline: 1px solid rgba(212, 175, 55, 0.1); outline-offset: 4px;
+        }
+        .gold-foil-frame::before, .gold-foil-frame::after {
+            content: ''; position: absolute; width: 6px; height: 6px; background: #D4AF37;
+        }
+        .gold-foil-frame::before { top: -4px; left: -4px; box-shadow: calc(100vw - 32px) 0 0 #D4AF37; }
+        .gold-foil-frame::after { bottom: -4px; left: -4px; box-shadow: calc(100vw - 32px) 0 0 #D4AF37; }
+
+        /* Burgundy Ribbon Bookmark */
+        .ribbon-bookmark {
+            position: fixed; top: -10px; right: 8%; width: 40px; height: 180px;
+            background: linear-gradient(to bottom, #4a1922, #8a2a3b);
+            z-index: 60; transform: rotate(2deg); box-shadow: -4px 10px 15px rgba(0,0,0,0.8);
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 85%, 0 100%); pointer-events: none;
+        }
+        .ribbon-bookmark::after {
+            content: ''; position: absolute; bottom: 15px; left: 50%; transform: translateX(-50%);
+            width: 20px; height: 2px; background: #D4AF37; opacity: 0.8;
+        }
+
+        /* Step Management */
+        #lesson-container {
+            position: relative; width: 100%; height: 100%; z-index: 10;
+        }
+        .step-container {
+            position: absolute; inset: 0; display: none; opacity: 0;
+            flex-direction: column; align-items: center; justify-content: center;
+            padding: 2rem; padding-bottom: 6rem;
+        }
+        .step-container.active {
+            display: flex; opacity: 1; animation: fadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Classic UI Cards */
+        .bible-card {
+            background: rgba(10, 10, 10, 0.85); backdrop-filter: blur(15px);
+            border: 1px solid rgba(212, 175, 55, 0.2); box-shadow: 0 25px 50px rgba(0,0,0,0.9);
+            border-radius: 4px; position: relative; max-width: 1000px; width: 100%;
+            padding: 3rem; max-height: 80vh; overflow-y: auto;
+        }
+        .bible-card::-webkit-scrollbar { width: 6px; }
+        .bible-card::-webkit-scrollbar-thumb { background: #D4AF37; }
+
+        /* Gold Gradient Buttons */
+        .btn-gold {
+            background: linear-gradient(135deg, #D4AF37 0%, #B8860B 50%, #996515 100%);
+            color: #050505; font-weight: 900; text-transform: uppercase; letter-spacing: 0.2em;
+            border: 1px solid #FFD700; box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+            transition: all 0.3s ease; border-radius: 2px; padding: 16px 32px; cursor: pointer;
+            font-family: 'Inter', sans-serif;
+        }
+        .btn-gold:hover { filter: brightness(1.2); transform: translateY(-2px); box-shadow: 0 8px 25px rgba(212, 175, 55, 0.5); }
+        
+        .capsule {
+            display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px;
+            background: rgba(212, 175, 55, 0.1); border: 1px solid #D4AF37; border-radius: 2px;
+            font-size: 0.85rem; font-weight: 900; letter-spacing: 0.2em; color: #D4AF37;
+            text-transform: uppercase; font-family: 'Inter', sans-serif;
+        }
+
+        .vocab-trigger { color: #D4AF37; border-bottom: 1px dashed #D4AF37; cursor: pointer; font-weight: 600; transition: all 0.2s; }
+        .vocab-trigger:hover { color: #FFF; border-bottom-style: solid; text-shadow: 0 0 10px rgba(212, 175, 55, 0.8); }
+
+        /* Candlelight Reveal Effect */
+        .candlelight-container {
+            position: relative; overflow: hidden; background: #000; cursor: crosshair;
+        }
+        .candlelight-overlay {
+            position: absolute; inset: 0; background: #000; z-index: 10;
+            mask-image: radial-gradient(circle 150px at var(--mouse-x, 50%) var(--mouse-y, 50%), transparent 0%, rgba(0,0,0,1) 100%);
+            -webkit-mask-image: radial-gradient(circle 150px at var(--mouse-x, 50%) var(--mouse-y, 50%), transparent 0%, rgba(0,0,0,1) 100%);
+            pointer-events: none;
+        }
+        .candlelight-content { position: relative; z-index: 5; color: #D4AF37; text-shadow: 0 0 20px rgba(212, 175, 55, 0.8); }
+
+        /* Scales of Truth (Drag & Drop) */
+        .truth-item {
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+            padding: 12px 20px; margin-bottom: 10px; cursor: pointer; transition: all 0.3s;
+            font-family: 'Playfair Display', serif; font-style: italic; font-size: 1.2rem;
+        }
+        .truth-item:hover { border-color: #D4AF37; background: rgba(212, 175, 55, 0.1); transform: translateX(5px); }
+        .scale-zone {
+            min-height: 150px; border: 2px dashed rgba(212, 175, 55, 0.3); padding: 1rem;
+            transition: all 0.3s;
+        }
+        .scale-zone.active { background: rgba(212, 175, 55, 0.05); border-style: solid; }
+
+        /* Flip Cards */
+        .flip-card { background-color: transparent; height: 260px; perspective: 1000px; cursor: pointer; }
+        .flip-card-inner { position: relative; width: 100%; height: 100%; text-align: center; transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1); transform-style: preserve-3d; }
+        .flip-card.flipped .flip-card-inner { transform: rotateY(180deg); }
+        .flip-card-front, .flip-card-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem; border: 1px solid #D4AF37; }
+        .flip-card-front { background: rgba(10, 10, 10, 0.9); }
+        .flip-card-back { background: #D4AF37; color: #000; transform: rotateY(180deg); }
+
+        /* Panels */
+        .side-panel { position: fixed; top: 0; right: -100%; width: 100%; max-width: 500px; height: 100vh; background: rgba(10, 10, 10, 0.98); backdrop-filter: blur(20px); border-left: 2px solid #D4AF37; z-index: 100; transition: right 0.5s cubic-bezier(0.16, 1, 0.3, 1); display: flex; flex-direction: column; box-shadow: -20px 0 50px rgba(0,0,0,0.9); }
+        .side-panel.open { right: 0; }
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 40; display: none; opacity: 0; transition: opacity 0.4s; backdrop-filter: blur(5px); }
+        .overlay.active { display: block; opacity: 1; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="text-lg md:text-xl">
+
+    <div class="leather-overlay"></div>
+    <div class="divine-glow"></div>
+    <div class="cross-watermark"><i data-lucide="cross"></i></div>
+    <div class="gold-foil-frame"></div>
+    <div class="ribbon-bookmark"></div>
+
+    <header class="h-24 flex items-center justify-between px-10 shrink-0 relative z-20">
+        <div class="flex items-center gap-6">
+            <span class="font-serif-classic italic text-3xl md:text-4xl text-sacred-gold drop-shadow-md">WOLFAITH</span>
+            <span class="capsule text-[10px] hidden md:inline-flex">Classic Study</span>
+        </div>
+        <div class="flex items-center gap-8">
+            <button onclick="toggleFullscreen()" class="text-zinc-400 hover:text-sacred-gold transition-colors">
+                <i data-lucide="maximize" class="w-6 h-6"></i>
+            </button>
+            <button onclick="toggleJournal()" class="text-zinc-400 hover:text-sacred-gold transition-colors flex items-center gap-3">
+                <i data-lucide="feather" class="w-6 h-6"></i>
+                <span class="hidden sm:inline font-sans-ui font-bold uppercase tracking-widest text-sm">Scribe's Journal</span>
+            </button>
+        </div>
+    </header>
+
+    <main id="lesson-container">
+
+        <!-- 1. Cover -->
+        <section class="step-container active text-center" style="background: radial-gradient(circle, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.8) 100%), url('https://i.ytimg.com/vi/7BaqJjxTVCA/maxresdefault.jpg') center/cover no-parallax;">
+            <div class="flex flex-col items-center justify-center h-full w-full max-w-5xl mx-auto z-10">
+                <div class="flex gap-4 mb-8">
+                    <span class="capsule">Level B2</span>
+                    <span class="capsule">Past Perfect Continuous</span>
+                </div>
+                <h1 class="font-serif-classic italic text-[5rem] md:text-[8rem] text-white drop-shadow-2xl mb-4 leading-none">The Chosen</h1>
+                <p class="font-sans-ui font-black text-2xl md:text-4xl text-sacred-gold tracking-[0.3em] uppercase mb-12">Healing at the Pool</p>
+                <button onclick="nextStep()" class="btn-gold"><i data-lucide="play" class="inline w-5 h-5 mr-2 mb-1"></i> Enter the Scripture</button>
+            </div>
+        </section>
+
+        <!-- 2. Briefing -->
+        <section class="step-container">
+            <div class="bible-card text-center">
+                <i data-lucide="scroll" class="w-12 h-12 text-sacred-gold mx-auto mb-6 opacity-80"></i>
+                <h2 class="font-serif-classic italic text-5xl text-white mb-6">Teacher's Briefing</h2>
+                <p class="text-zinc-300 font-sans-ui font-light text-xl leading-relaxed mb-10 max-w-3xl mx-auto">
+                    Welcome to Wolfaith. Today we dive into the metaphorical depth of Bethesda. We will explore the difference between waiting with hope and waiting with excuses.
+                </p>
+                <div class="bg-black/50 border border-sacred-gold/30 p-6 text-left mb-6">
+                    <p class="text-sacred-gold font-bold uppercase tracking-widest text-xs mb-4">Lesson Targets</p>
+                    <ul class="text-zinc-400 space-y-2 font-sans-ui text-lg">
+                        <li><i data-lucide="book-open" class="inline w-4 h-4 mr-2"></i> Exegesis of John 5:5-6</li>
+                        <li><i data-lucide="languages" class="inline w-4 h-4 mr-2"></i> Grammar: Past Perfect Continuous (Duration)</li>
+                        <li><i data-lucide="message-circle" class="inline w-4 h-4 mr-2"></i> Theological Discussion: Taking up your mat</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Warm-up 1 -->
+        <section class="step-container">
+            <div class="bible-card text-center">
+                <i data-lucide="hourglass" class="w-12 h-12 text-sacred-gold mx-auto mb-6 opacity-80"></i>
+                <h2 class="font-sans-ui font-black text-2xl text-sacred-gold uppercase tracking-[0.2em] mb-6">Warm-up</h2>
+                <p class="font-serif-classic italic text-4xl text-white leading-relaxed mb-10">"Have you ever had to wait for something for a very long time?"</p>
+                <div class="bg-[#1a0f0f]/80 border border-burgundy/50 p-6 max-w-2xl mx-auto">
+                    <p class="text-sacred-gold font-bold uppercase tracking-widest text-xs mb-4">Speaking Starters</p>
+                    <p class="text-xl text-zinc-300 font-sans-ui font-light italic">"I waited for... / Waiting makes me feel..."</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Warm-up 2 -->
+        <section class="step-container">
+            <div class="bible-card text-center">
+                <i data-lucide="compass" class="w-12 h-12 text-sacred-gold mx-auto mb-6 opacity-80"></i>
+                <h2 class="font-sans-ui font-black text-2xl text-sacred-gold uppercase tracking-[0.2em] mb-6">Deep Dive</h2>
+                <p class="font-serif-classic italic text-4xl text-white leading-relaxed mb-10">"When things don't go as planned, do you tend to find excuses or look for solutions?"</p>
+                <div class="bg-[#1a0f0f]/80 border border-burgundy/50 p-6 max-w-2xl mx-auto">
+                    <p class="text-sacred-gold font-bold uppercase tracking-widest text-xs mb-4">Speak your truth</p>
+                    <p class="text-xl text-zinc-300 font-sans-ui font-light italic">"Usually, I... / It is hard not to make excuses when..."</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. Etymology (Greek Root) -->
+        <section class="step-container">
+            <div class="bible-card text-center">
+                <h2 class="font-sans-ui font-black text-xl text-sacred-gold uppercase tracking-[0.3em] mb-10">Greek Etymology</h2>
+                <div class="grid md:grid-cols-2 gap-10 items-center">
+                    <div class="text-center">
+                        <p class="text-6xl font-serif-classic italic text-white mb-4">Astheneia</p>
+                        <p class="text-sacred-gold font-bold tracking-widest uppercase text-sm">ἀσθένεια</p>
+                    </div>
+                    <div class="text-left border-l-2 border-sacred-gold/50 pl-8">
+                        <p class="text-2xl text-zinc-200 mb-4">Meaning: <strong class="text-white">Weakness, sickness, or frailty.</strong></p>
+                        <p class="text-lg text-zinc-400 font-light leading-relaxed">Literally translates to "without strength". It describes a condition where one is completely powerless to change their own situation without outside grace.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. The Scholar's Desk (Context) -->
+        <section class="step-container">
+            <div class="bible-card">
+                <div class="flex items-center gap-4 mb-8 border-b border-sacred-gold/20 pb-4">
+                    <i data-lucide="book-open" class="text-sacred-gold w-6 h-6"></i>
+                    <h2 class="font-sans-ui font-black text-xl text-sacred-gold uppercase tracking-[0.2em]">The Scholar's Desk</h2>
+                </div>
+                <p class="font-serif-classic text-2xl leading-loose text-zinc-300 mb-6">
+                    Click the golden words to uncover the historical and theological context of this passage.
+                </p>
+                <div class="bg-black/50 p-8 border border-zinc-800 text-xl font-serif-classic italic leading-loose text-zinc-400">
+                    "Now there is in Jerusalem near the Sheep Gate a <span class="vocab-trigger" onclick="openDictionary('Pool of Bethesda', 'A pool with five porticoes where the sick gathered.', 'The name means House of Mercy or House of Grace.', 'Where do you go to find mercy?')">pool</span>... Here a great number of disabled people used to lie. One who was there had been an invalid for <span class="vocab-trigger" onclick="openDictionary('38 Years', 'A lifetime of suffering and waiting.', 'It represents the wilderness wandering of the Israelites.', 'Can you imagine waiting 38 years for a miracle?')">thirty-eight years</span>. They believed an <span class="vocab-trigger" onclick="openDictionary('Angel', 'A messenger of God.', 'Tradition said an angel stirred the waters.', 'Do you believe in angels?')">angel</span> stirred the waters, but it became a place of fierce competition rather than grace."
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. Bible Verse 1 -->
+        <section class="step-container">
+            <div class="bible-card text-center">
+                <h2 class="font-sans-ui font-black text-sm text-sacred-gold uppercase tracking-[0.3em] mb-8">John 5:5-6</h2>
+                <div class="relative py-8">
+                    <i data-lucide="quote" class="absolute top-0 left-0 w-16 h-16 text-sacred-gold opacity-10"></i>
+                    <p class="font-serif-classic italic text-4xl md:text-5xl text-white leading-relaxed">
+                        "When Jesus saw him lying there and learned that he had been in this condition for a long time..."
+                    </p>
+                </div>
+                <div class="mt-8 border-t border-sacred-gold/20 pt-8">
+                    <p class="text-sacred-gold font-bold uppercase tracking-widest text-xs mb-4">Theological Insight</p>
+                    <p class="text-xl text-zinc-400 font-light max-w-3xl mx-auto">Notice how Jesus intentionally seeks out the one who had been suffering the longest. He notices our condition even in a crowd.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 8. Pre-Video Focus -->
+        <section class="step-container">
+            <div class="bible-card">
+                <h2 class="font-sans-ui font-black text-2xl text-sacred-gold uppercase tracking-[0.2em] mb-6">Pre-Video Focus</h2>
+                <p class="text-2xl text-zinc-300 font-serif-classic italic mb-8">We are going to watch the first part of the encounter. Jesus approaches the man.</p>
+                <div class="bg-black/50 border-l-4 border-sacred-gold p-6">
+                    <p class="text-white font-bold mb-4 font-sans-ui text-lg uppercase tracking-wider">Listen for the answer:</p>
+                    <ul class="text-zinc-400 text-xl space-y-3 list-inside list-disc font-serif-classic">
+                        <li>Does the man say "yes" when Jesus asks if he wants to be healed?</li>
+                        <li>What is the man's first reaction?</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 9. Video (Part 1) -->
+        <section class="step-container">
+            <div class="bible-card p-4">
+                <h2 class="font-serif-classic italic text-3xl text-sacred-gold text-center mb-6">The Approach</h2>
+                <div class="w-full aspect-video bg-black border border-sacred-gold/30">
+                    <iframe width="100%" height="100%" src="https://www.youtube.com/embed/JMj1ggINLe4?start=17&end=77&rel=0" frameborder="0" allowfullscreen></iframe>
+                </div>
+            </div>
+        </section>
+
+        <!-- 10. Comprehension Check -->
+        <section class="step-container">
+            <div class="bible-card text-center">
+                <h2 class="font-sans-ui font-black text-sm text-sacred-gold uppercase tracking-[0.3em] mb-8">Observation Check</h2>
+                <p class="text-3xl font-serif-classic italic text-white mb-10">Does the man say "yes" to Jesus' question?</p>
+                
+                <div class="grid md:grid-cols-2 gap-6 max-w-3xl mx-auto">
+                    <button onclick="checkTruth(this, false, 'quiz-1')" class="p-6 bg-black/60 border border-zinc-700 hover:border-sacred-gold transition-all text-left group">
+                        <span class="text-white text-xl">A) Yes, he says "I want to be healed."</span>
+                    </button>
+                    <button onclick="checkTruth(this, true, 'quiz-1')" class="p-6 bg-black/60 border border-zinc-700 hover:border-sacred-gold transition-all text-left group">
+                        <span class="text-white text-xl">B) No, he starts giving excuses about why he isn't healed.</span>
+                    </button>
+                </div>
+                <p id="quiz-1-feedback" class="mt-8 text-xl font-bold h-8 transition-opacity opacity-0"></p>
+            </div>
+        </section>
+
+        <!-- 11. Candlelight Reveal -->
+        <section class="step-container">
+            <div class="bible-card p-0 overflow-hidden candlelight-container h-[500px]" onmousemove="updateCandlelight(event)">
+                <div class="candlelight-overlay"></div>
+                <div class="candlelight-content w-full h-full flex flex-col items-center justify-center text-center p-12">
+                    <p class="font-sans-ui font-black text-sm text-sacred-gold uppercase tracking-[0.3em] mb-8 opacity-50">Seek the Light</p>
+                    <p class="text-5xl md:text-7xl font-serif-classic italic font-bold">"Do you want to be healed?"</p>
+                </div>
+            </div>
+            <p class="text-zinc-500 mt-6 font-sans-ui text-sm uppercase tracking-widest">Move your cursor to illuminate the truth.</p>
+        </section>
+
+        <!-- 12. Dilemma -->
+        <section class="step-container">
+            <div class="bible-card text-center">
+                <i data-lucide="scale-balanced" class="w-12 h-12 text-sacred-gold mx-auto mb-6"></i>
+                <h2 class="font-sans-ui font-black text-2xl text-sacred-gold uppercase tracking-[0.2em] mb-6">The Question</h2>
+                <p class="font-serif-classic italic text-3xl md:text-4xl text-white leading-relaxed mb-10">Why did Jesus ask this? Isn't it obvious the man wanted to be healed?</p>
+                <div class="bg-[#1a0f0f]/80 border border-burgundy/50 p-6 max-w-2xl mx-auto text-left">
+                    <p class="text-sacred-gold font-bold uppercase tracking-widest text-xs mb-4">Reflection</p>
+                    <p class="text-lg text-zinc-300 font-sans-ui font-light">Perhaps healing requires participation... Sometimes our suffering becomes our identity, and we fear the responsibility of being whole.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 13. Script Analysis (Excuses) -->
+        <section class="step-container">
+            <div class="bible-card">
+                <p class="text-sacred-gold font-sans-ui font-bold tracking-[0.3em] text-[10px] uppercase mb-8 text-center">Text Analysis</p>
+                <div class="flex flex-col md:flex-row gap-10 items-stretch">
+                    <div class="flex-[1.5] border-l-4 border-sacred-gold pl-8 flex flex-col justify-center">
+                        <p class="text-xs text-sacred-gold font-bold uppercase tracking-widest mb-4">The Lame Man</p>
+                        <p class="text-3xl text-white font-serif-classic italic leading-relaxed">"Sir, I have no one to help me into the pool. While I am trying to get in, someone else goes down ahead of me."</p>
+                    </div>
+                    <div class="flex-1 flex flex-col justify-center gap-6">
+                        <div class="bg-black/50 p-6 border border-zinc-800">
+                            <p class="text-[10px] text-zinc-500 font-bold uppercase tracking-widest mb-2">Analysis</p>
+                            <p class="text-base text-zinc-300 font-sans-ui leading-relaxed">Instead of answering 'yes', the man provides a list of obstacles, focusing on his present circumstances and blaming others.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 14. Grammar Intro (PPC) -->
+        <section class="step-container">
+            <div class="bible-card text-center">
+                <h2 class="text-3xl font-sans-ui font-black mb-4 text-sacred-gold uppercase tracking-widest">Past Perfect Continuous</h2>
+                <p class="text-zinc-400 mb-12 font-serif-classic italic text-xl">Emphasizing the duration of an action before another past event.</p>
+
+                <div class="flex flex-col md:flex-row gap-8 text-left">
+                    <div class="flex-1 bg-black/40 p-8 border border-zinc-800">
+                        <p class="text-sacred-gold text-lg font-bold mb-4 font-sans-ui">1. Structure</p>
+                        <p class="text-3xl text-white font-serif-classic italic"><span class="text-sacred-gold font-bold">Had + Been</span> + Verb(ing)</p>
+                    </div>
+                    <div class="flex-[1.5] bg-black/40 p-8 border border-zinc-800">
+                        <p class="text-sacred-gold text-lg font-bold mb-4 font-sans-ui">2. In Context</p>
+                        <p class="text-2xl text-white font-sans-ui font-light italic mb-4">"He <strong class="text-sacred-gold">had been lying</strong> there for 38 years when Jesus <strong class="text-zinc-400 border-b border-zinc-400">saw</strong> him."</p>
+                        <p class="text-sm text-zinc-500 font-sans-ui">The continuous action happened for a long duration BEFORE the simple action (saw).</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 15. Grammar Breakdown -->
+        <section class="step-container">
+            <div class="bible-card text-center">
+                <h2 class="text-3xl font-sans-ui font-black mb-8 text-sacred-gold uppercase tracking-widest">Grammar Transformation</h2>
+                <p class="text-xl text-zinc-300 font-serif-classic italic mb-8">Convert the two past events into one sentence emphasizing duration.</p>
+                
+                <div class="bg-black/60 border border-zinc-700 p-8 text-left mb-8 max-w-3xl mx-auto">
+                    <p class="text-zinc-400 font-sans-ui text-xl mb-4">Event 1: He was waiting by the pool for 38 years.</p>
+                    <p class="text-zinc-400 font-sans-ui text-xl">Event 2: Jesus arrived.</p>
+                </div>
+
+                <div id="grammar-reveal" class="hidden animate-fadeIn">
+                    <p class="text-3xl text-white font-serif-classic italic leading-relaxed py-6 border-y border-sacred-gold/30">
+                        "He <strong class="text-sacred-gold">had been waiting</strong> by the pool for 38 years when Jesus <strong class="text-white border-b border-zinc-500">arrived</strong>."
+                    </p>
+                </div>
+                
+                <button onclick="document.getElementById('grammar-reveal').classList.remove('hidden'); this.style.display='none';" class="btn-gold mt-4">Reveal Sentence</button>
+            </div>
+        </section>
+
+        <!-- 16. Grammar Machine (Click to Combine) -->
+        <section class="step-container">
+            <div class="bible-card text-center">
+                <h2 class="text-3xl font-sans-ui font-black mb-8 text-sacred-gold uppercase tracking-widest">The Timeline Combine</h2>
+                <p class="text-xl text-zinc-300 font-serif-classic italic mb-8">Click a scenario to combine it using Past Perfect Continuous.</p>
+
+                <div class="flex gap-4 justify-center mb-10">
+                    <button class="bg-black/50 border border-zinc-600 hover:border-sacred-gold text-white px-6 py-3 transition-colors" onclick="updateCombine('pray')">Praying for hours / He came</button>
+                    <button class="bg-black/50 border border-zinc-600 hover:border-sacred-gold text-white px-6 py-3 transition-colors" onclick="updateCombine('suffer')">Suffering a long time / He healed him</button>
+                </div>
+
+                <div id="combine-box" class="text-3xl font-serif-classic italic text-zinc-500 min-h-[100px] flex items-center justify-center border border-zinc-800 bg-black/30 p-6">
+                    Select a scenario.
+                </div>
+            </div>
+        </section>
+
+        <!-- 17. Syntax Builder -->
+        <section class="step-container">
+            <div class="bible-card">
+                <div class="flex items-center gap-4 mb-8">
+                    <i data-lucide="layers" class="text-sacred-gold w-6 h-6"></i>
+                    <h2 class="font-sans-ui font-black text-xl text-sacred-gold uppercase tracking-[0.2em]">Build the Scripture</h2>
+                </div>
+                <p class="text-xl text-zinc-300 mb-8 font-serif-classic italic">Unscramble the words to build the Past Perfect Continuous sentence.</p>
+
+                <div id="dropzone-1" class="min-h-[100px] border-2 border-dashed border-sacred-gold/40 p-4 flex flex-wrap gap-4 mb-8 bg-black/20 transition-colors"></div>
+                
+                <div id="wordbank-1" class="flex flex-wrap justify-center gap-4 mb-8">
+                    <div class="bg-white text-black font-bold font-serif-classic px-6 py-3 cursor-pointer shadow-md hover:-translate-y-1 transition-transform" onclick="moveWord(this, 'dropzone-1', 'wordbank-1')">waiting</div>
+                    <div class="bg-white text-black font-bold font-serif-classic px-6 py-3 cursor-pointer shadow-md hover:-translate-y-1 transition-transform" onclick="moveWord(this, 'dropzone-1', 'wordbank-1')">They</div>
+                    <div class="bg-white text-black font-bold font-serif-classic px-6 py-3 cursor-pointer shadow-md hover:-translate-y-1 transition-transform" onclick="moveWord(this, 'dropzone-1', 'wordbank-1')">years</div>
+                    <div class="bg-white text-black font-bold font-serif-classic px-6 py-3 cursor-pointer shadow-md hover:-translate-y-1 transition-transform" onclick="moveWord(this, 'dropzone-1', 'wordbank-1')">had</div>
+                    <div class="bg-white text-black font-bold font-serif-classic px-6 py-3 cursor-pointer shadow-md hover:-translate-y-1 transition-transform" onclick="moveWord(this, 'dropzone-1', 'wordbank-1')">for</div>
+                    <div class="bg-white text-black font-bold font-serif-classic px-6 py-3 cursor-pointer shadow-md hover:-translate-y-1 transition-transform" onclick="moveWord(this, 'dropzone-1', 'wordbank-1')">been</div>
+                </div>
+
+                <button onclick="checkSyntax('dropzone-1', ['They', 'had', 'been', 'waiting', 'for', 'years'])" class="btn-gold w-full text-sm">Verify Verse</button>
+                <p id="syntax-feedback" class="text-center mt-6 text-xl font-bold h-8 transition-opacity opacity-0"></p>
+            </div>
+        </section>
+
+        <!-- 18. Error Detection -->
+        <section class="step-container">
+            <div class="bible-card text-center">
+                <h2 class="font-sans-ui font-black text-xl text-burgundy uppercase tracking-[0.2em] mb-6">Error Detection</h2>
+                <p class="text-xl text-zinc-300 font-serif-classic italic mb-10">Click the grammatically INCORRECT word in the verse.</p>
+
+                <div class="bg-black/60 p-12 border-l-4 border-burgundy text-3xl font-serif-classic leading-loose">
+                    "She <span onclick="checkErrorText(this, false, '')" class="cursor-pointer border-b border-zinc-600 hover:text-sacred-gold transition-colors pb-1">was</span> <span onclick="checkErrorText(this, false, '')" class="cursor-pointer border-b border-zinc-600 hover:text-sacred-gold transition-colors pb-1">tired</span> <span onclick="checkErrorText(this, false, '')" class="cursor-pointer border-b border-zinc-600 hover:text-sacred-gold transition-colors pb-1">because</span> <span onclick="checkErrorText(this, false, '')" class="cursor-pointer border-b border-zinc-600 hover:text-sacred-gold transition-colors pb-1">she</span> <span onclick="checkErrorText(this, true, 'had')" class="cursor-pointer border-b border-zinc-600 hover:text-sacred-gold transition-colors pb-1 font-bold text-white">has</span> <span onclick="checkErrorText(this, false, '')" class="cursor-pointer border-b border-zinc-600 hover:text-sacred-gold transition-colors pb-1">been</span> <span onclick="checkErrorText(this, false, '')" class="cursor-pointer border-b border-zinc-600 hover:text-sacred-gold transition-colors pb-1">crying</span>."
+                </div>
+                <p id="error-feedback-text" class="mt-8 text-xl font-bold h-8 text-burgundy"></p>
+            </div>
+        </section>
+
+        <!-- 19. The Scales of Truth (Sorting) -->
+        <section class="step-container">
+            <div class="bible-card w-full">
+                <h2 class="text-center font-sans-ui font-black text-2xl text-sacred-gold uppercase tracking-[0.2em] mb-8">The Scales of Truth</h2>
+                <p class="text-center text-xl text-zinc-300 font-serif-classic italic mb-10">Select an item, then click which side it belongs to.</p>
+
+                <div class="flex justify-center gap-4 mb-10" id="truth-items">
+                    <div class="truth-item" onclick="selectTruthItem(this)" data-type="excuse">"I have no one."</div>
+                    <div class="truth-item" onclick="selectTruthItem(this)" data-type="command">"Get up."</div>
+                    <div class="truth-item" onclick="selectTruthItem(this)" data-type="excuse">"Someone else goes first."</div>
+                    <div class="truth-item" onclick="selectTruthItem(this)" data-type="command">"Pick up your mat."</div>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div>
+                        <h3 class="text-center text-burgundy font-bold uppercase tracking-widest mb-4">Human Excuses</h3>
+                        <div id="zone-excuse" class="scale-zone flex flex-col gap-2" onclick="dropTruthItem('excuse')"></div>
+                    </div>
+                    <div>
+                        <h3 class="text-center text-emerald-500 font-bold uppercase tracking-widest mb-4">Divine Commands</h3>
+                        <div id="zone-command" class="scale-zone flex flex-col gap-2 border-emerald-500/30" onclick="dropTruthItem('command')"></div>
+                    </div>
+                </div>
+                <p id="scales-feedback" class="text-center mt-8 text-xl font-bold text-sacred-gold h-8"></p>
+            </div>
+        </section>
+
+        <!-- 20. Video (Part 2) -->
+        <section class="step-container">
+            <div class="bible-card p-4">
+                <h2 class="font-serif-classic italic text-3xl text-sacred-gold text-center mb-6">The Command</h2>
+                <p class="text-center text-zinc-400 font-sans-ui text-sm uppercase tracking-widest mb-6">Watch the miracle. What 3 things does Jesus command?</p>
+                <div class="w-full aspect-video bg-black border border-sacred-gold/30">
+                    <iframe width="100%" height="100%" src="https://www.youtube.com/embed/JMj1ggINLe4?start=110&end=160&rel=0" frameborder="0" allowfullscreen></iframe>
+                </div>
+            </div>
+        </section>
+
+        <!-- 21. Bible Verse 2 -->
+        <section class="step-container">
+            <div class="bible-card text-center">
+                <h2 class="font-sans-ui font-black text-sm text-sacred-gold uppercase tracking-[0.3em] mb-8">John 5:8</h2>
+                <div class="relative py-8">
+                    <i data-lucide="quote" class="absolute top-0 left-0 w-16 h-16 text-sacred-gold opacity-10"></i>
+                    <p class="font-serif-classic italic text-4xl md:text-6xl text-white leading-relaxed">
+                        "Then Jesus said to him, <br><strong class="text-sacred-gold">'Get up! Pick up your mat and walk.'</strong>"
+                    </p>
+                </div>
+                <div class="mt-8 border-t border-sacred-gold/20 pt-8">
+                    <p class="text-sacred-gold font-bold uppercase tracking-widest text-xs mb-4">Theological Insight</p>
+                    <p class="text-xl text-zinc-400 font-light max-w-3xl mx-auto">Jesus ignores the excuses completely. He demands immediate, faith-based action. The healing requires participation.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 22. Discussion: Metaphor of the Mat -->
+        <section class="step-container">
+            <div class="bible-card text-center">
+                <i data-lucide="footprints" class="w-12 h-12 text-sacred-gold mx-auto mb-6 opacity-80"></i>
+                <h2 class="font-sans-ui font-black text-2xl text-sacred-gold uppercase tracking-[0.2em] mb-6">The Metaphor</h2>
+                <p class="font-serif-classic italic text-3xl md:text-4xl text-white leading-relaxed mb-10">"Why did Jesus tell him to carry his mat? Why not just heal him and let him leave it there?"</p>
+                <div class="bg-[#1a0f0f]/80 border border-burgundy/50 p-6 max-w-2xl mx-auto text-left">
+                    <p class="text-sacred-gold font-bold uppercase tracking-widest text-xs mb-4">Speaking Starters</p>
+                    <p class="text-lg text-zinc-300 font-sans-ui font-light">"I think it means taking responsibility for..."<br>"It proves that he is truly..."</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 23. Shadowing (Fluency) -->
+        <section class="step-container">
+            <div class="bible-card">
+                <div class="flex items-center justify-center gap-4 border-b border-sacred-gold/20 pb-6 mb-8">
+                    <i data-lucide="mic" class="text-sacred-gold w-8 h-8"></i>
+                    <h2 class="font-sans-ui font-black text-2xl text-sacred-gold uppercase tracking-[0.2em]">Fluency Practice</h2>
+                </div>
+                <div class="flex flex-col md:flex-row gap-10 items-center">
+                    <div class="w-full md:w-1/2 aspect-video bg-black border border-sacred-gold/30">
+                        <iframe width="100%" height="100%" src="https://www.youtube.com/embed/JMj1ggINLe4?start=73&end=77&rel=0&loop=1&playlist=JMj1ggINLe4" frameborder="0" allowfullscreen></iframe>
+                    </div>
+                    <div class="w-full md:w-1/2 text-left">
+                        <p class="text-sm text-zinc-500 font-bold uppercase tracking-widest mb-4">Target Phrase</p>
+                        <p class="text-4xl text-white font-serif-classic italic mb-8 border-l-4 border-sacred-gold pl-6">"Do you want to be healed?"</p>
+                        <ul class="text-lg font-sans-ui text-zinc-300 space-y-4 list-decimal pl-6">
+                            <li>Listen to the rhythm.</li>
+                            <li>Mumble along with the actor.</li>
+                            <li>Speak aloud at the exact same time.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 24. Scribe's Journal -->
+        <section class="step-container">
+            <div class="bible-card text-center border-t-8 border-sacred-gold">
+                <i data-lucide="feather" class="w-16 h-16 text-sacred-gold mx-auto mb-6"></i>
+                <h2 class="font-serif-classic italic text-5xl text-white mb-6">The Scribe's Journal</h2>
+                <p class="text-xl text-zinc-300 font-sans-ui font-light leading-relaxed max-w-3xl mx-auto mb-10">
+                    The man waited 38 years until Grace found him. What have you been waiting for? What is the "mat" you need to pick up today?
+                </p>
+                <div class="bg-black/50 p-6 border border-zinc-800 max-w-2xl mx-auto mb-8">
+                    <p class="text-sacred-gold font-bold uppercase tracking-widest text-xs mb-2">Instructions</p>
+                    <p class="text-zinc-400 font-serif-classic italic">Open the Theological Notes (Top Right) and write a short reflection or prayer using the Past Perfect Continuous. (Ex: I had been waiting for...)</p>
+                </div>
+                <button onclick="nextStep()" class="btn-gold px-12 py-4">Complete Journal</button>
+            </div>
+        </section>
+
+        <!-- 25. Outro -->
+        <section class="step-container">
+            <div class="flex flex-col items-center justify-center text-center">
+                <i data-lucide="cross" class="w-24 h-24 text-sacred-gold mb-8 opacity-90 drop-shadow-lg"></i>
+                <h1 class="text-6xl md:text-8xl font-serif-classic italic mb-6 text-white tracking-tight drop-shadow-2xl">Go in peace.</h1>
+                <p class="text-sacred-gold font-sans-ui text-lg font-bold tracking-[0.4em] uppercase mb-16">The Lesson is Concluded</p>
+                
+                <button onclick="alert('May your faith be strengthened. Lesson closed.')" class="btn-gold px-16 py-5 text-lg shadow-[0_0_30px_rgba(212,175,55,0.4)]">
+                    Close Book
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Fixed Footer Navigation -->
+    <footer class="fixed bottom-0 w-full h-20 bg-[#0a0a0a]/95 border-t border-sacred-gold/20 flex justify-between items-center px-8 z-50">
+        <button id="btn-prev" onclick="prevStep()" class="text-zinc-500 hover:text-sacred-gold font-sans-ui font-bold text-xs uppercase tracking-widest disabled:opacity-20 transition-colors flex items-center gap-2">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i> Back
+        </button>
+        
+        <div class="text-zinc-600 font-bold tracking-[0.2em] text-[10px] uppercase font-sans-ui">
+            Page <span id="current-step-display" class="text-sacred-gold text-sm mx-1">1</span> of 25
+        </div>
+
+        <button id="btn-next" onclick="nextStep()" class="text-sacred-gold hover:text-white font-sans-ui font-bold text-xs uppercase tracking-widest disabled:opacity-20 transition-colors flex items-center gap-2">
+            Next <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </button>
+    </footer>
+
+    <!-- Side Panel for Journal -->
+    <div id="journal-panel" class="side-panel p-8">
+        <div class="flex justify-between items-center mb-8 pb-6 border-b border-zinc-800">
+            <h3 class="font-bold text-2xl text-sacred-gold uppercase tracking-widest font-serif-classic italic flex items-center gap-3">
+                <i data-lucide="feather" class="w-6 h-6"></i> The Scribe's Journal
+            </h3>
+            <button onclick="toggleJournal()" class="text-zinc-500 hover:text-white transition-colors">
+                <i data-lucide="x" class="w-8 h-8"></i>
+            </button>
+        </div>
+        <div class="flex gap-4 mb-6">
+            <button onclick="downloadJournal()" class="flex-1 bg-sacred-gold/10 hover:bg-sacred-gold/20 text-sacred-gold border border-sacred-gold/50 py-3 rounded text-sm font-bold tracking-widest uppercase transition-colors flex items-center justify-center gap-2">
+                <i data-lucide="download" class="w-4 h-4"></i> Save Text
+            </button>
+            <button onclick="clearJournal()" class="flex-1 bg-burgundy/10 hover:bg-burgundy/20 text-red-400 border border-burgundy/50 py-3 rounded text-sm font-bold tracking-widest uppercase transition-colors flex items-center justify-center gap-2">
+                <i data-lucide="trash-2" class="w-4 h-4"></i> Erase
+            </button>
+        </div>
+        <textarea id="journal-textarea" class="flex-1 w-full bg-black/40 text-zinc-300 resize-none outline-none border border-zinc-800 p-6 rounded focus:border-sacred-gold transition-all font-serif-classic italic text-xl leading-relaxed shadow-inner" placeholder="Write your reflection here..."></textarea>
+    </div>
+
+    <!-- Side Panel for Dictionary -->
+    <div id="dict-panel" class="side-panel p-8">
+        <div class="flex justify-between items-center mb-8 pb-6 border-b border-zinc-800">
+            <h3 class="font-bold text-2xl text-sacred-gold uppercase tracking-widest font-serif-classic italic flex items-center gap-3">
+                <i data-lucide="book-open" class="w-6 h-6"></i> The Scholar's Lexicon
+            </h3>
+            <button onclick="closeDictionary()" class="text-zinc-500 hover:text-white transition-colors">
+                <i data-lucide="x" class="w-8 h-8"></i>
+            </button>
+        </div>
+        <div class="space-y-6 flex-1 overflow-y-auto custom-scrollbar pr-4">
+            <div>
+                <p id="dict-word" class="font-serif-classic italic text-4xl text-sacred-gold mb-2 tracking-widest drop-shadow-md">Word</p>
+                <p id="dict-def" class="text-zinc-300 text-lg leading-relaxed font-sans-ui font-light">Definition goes here.</p>
+            </div>
+            <div class="bg-[#1a0f0f]/80 p-6 rounded border-l-2 border-[#722F37]">
+                <p class="text-xs text-zinc-500 uppercase tracking-widest mb-2 font-bold font-sans-ui">Context</p>
+                <p id="dict-ex" class="text-zinc-200 italic text-base font-serif-classic">"Example text."</p>
+            </div>
+            <div class="bg-black/50 p-6 border border-sacred-gold/30 rounded">
+                <p id="dict-prompt" class="text-sacred-gold text-sm font-bold leading-relaxed font-sans-ui tracking-wide">Prompt text.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // --- Navigation Logic ---
+        let currentStep = 0;
+        const steps = document.querySelectorAll('.step-container');
+        const totalSteps = steps.length;
+        const stepDisplay = document.getElementById('current-step-display');
+        const btnPrev = document.getElementById('btn-prev');
+        const btnNext = document.getElementById('btn-next');
+
+        function updateUI() {
+            steps.forEach((step, index) => {
+                if(index === currentStep) step.classList.add('active');
+                else step.classList.remove('active');
+            });
+
+            stepDisplay.innerText = currentStep + 1;
+            btnPrev.disabled = currentStep === 0;
+            btnNext.style.display = currentStep === totalSteps - 1 ? 'none' : 'flex';
+        }
+
+        function nextStep() { if (currentStep < totalSteps - 1) { currentStep++; updateUI(); } }
+        function prevStep() { if (currentStep > 0) { currentStep--; updateUI(); } }
+
+        updateUI();
+        document.addEventListener('keydown', (e) => {
+            if(e.key === 'ArrowRight') nextStep();
+            if(e.key === 'ArrowLeft') prevStep();
+        });
+
+        function toggleFullscreen() {
+            try {
+                if (!document.fullscreenElement) {
+                    let fsPromise = document.documentElement.requestFullscreen();
+                    if (fsPromise !== undefined) {
+                        fsPromise.catch(e => console.warn("Fullscreen permission denied:", e));
+                    }
+                } else {
+                    if (document.exitFullscreen) document.exitFullscreen();
+                }
+            } catch (e) {
+                console.warn("Fullscreen not supported or allowed:", e);
+            }
+        }
+
+        function toggleJournal() {
+            const panel = document.getElementById('journal-panel');
+            panel.classList.toggle('open');
+        }
+
+        function openDictionary(word, def, ex, prompt) {
+            document.getElementById('dict-word').innerText = word;
+            document.getElementById('dict-def').innerText = def;
+            document.getElementById('dict-ex').innerText = `"${ex}"`;
+            document.getElementById('dict-prompt').innerText = prompt;
+            document.getElementById('dict-panel').classList.add('open');
+        }
+
+        function closeDictionary() {
+            document.getElementById('dict-panel').classList.remove('open');
+        }
+
+        // --- Custom Interactions ---
+
+        // Candlelight
+        function updateCandlelight(e) {
+            const container = e.currentTarget;
+            const rect = container.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            container.style.setProperty('--mouse-x', `${x}px`);
+            container.style.setProperty('--mouse-y', `${y}px`);
+        }
+
+        // Quiz Truth
+        function checkTruth(btn, isCorrect, feedbackId) {
+            const feedback = document.getElementById(`${feedbackId}-feedback`);
+            if(isCorrect) {
+                feedback.innerText = "Correct. He focuses on his problems instead of the healing.";
+                feedback.style.color = "#2b9348";
+                feedback.style.opacity = 1;
+                setTimeout(() => nextStep(), 2500);
+            } else {
+                feedback.innerText = "Incorrect. Listen to his response again.";
+                feedback.style.color = "#722F37";
+                feedback.style.opacity = 1;
+            }
+        }
+
+        // Grammar Combine
+        function updateCombine(type) {
+            const box = document.getElementById('combine-box');
+            if(type === 'pray') {
+                box.innerHTML = `"He <strong class='text-sacred-gold mx-2'>had been praying</strong> for hours when he <strong class='text-white mx-2'>came</strong>."`;
+                box.style.color = "white";
+            } else if (type === 'suffer') {
+                box.innerHTML = `"He <strong class='text-sacred-gold mx-2'>had been suffering</strong> a long time when Jesus <strong class='text-white mx-2'>healed</strong> him."`;
+                box.style.color = "white";
+            }
+        }
+
+        // Syntax Builder
+        function moveWord(element, dropzoneId, wordbankId) {
+            const dropzone = document.getElementById(dropzoneId);
+            const wordbank = document.getElementById(wordbankId);
+            if (element.parentElement.id === wordbankId) dropzone.appendChild(element);
+            else wordbank.appendChild(element);
+        }
+
+        function checkSyntax(dropzoneId, correctArray) {
+            const dropzone = document.getElementById(dropzoneId);
+            const words = Array.from(dropzone.children).map(child => child.innerText);
+            const feedback = document.getElementById('syntax-feedback');
+            feedback.style.opacity = 1;
+
+            if (words.length !== correctArray.length) {
+                feedback.innerText = "Use all the words provided.";
+                feedback.style.color = "#722F37";
+                return;
+            }
+
+            if (words.every((val, i) => val === correctArray[i])) {
+                feedback.innerText = "Verse restored perfectly.";
+                feedback.style.color = "#2b9348";
+                dropzone.style.borderColor = "#2b9348";
+                setTimeout(() => nextStep(), 2000);
+            } else {
+                feedback.innerText = "The order is incorrect. Try again.";
+                feedback.style.color = "#722F37";
+                dropzone.style.borderColor = "#722F37";
+            }
+        }
+
+        // Error Text
+        function checkErrorText(element, isActualError, correctWord) {
+            const feedback = document.getElementById('error-feedback-text');
+            if(isActualError) {
+                element.innerText = correctWord;
+                element.style.color = "#D4AF37";
+                feedback.innerText = "Correct! Past Perfect Continuous requires 'had'.";
+                feedback.style.color = "#2b9348";
+                setTimeout(() => nextStep(), 2500);
+            } else {
+                feedback.innerText = "That word is grammatically correct.";
+                feedback.style.color = "#722F37";
+            }
+        }
+
+        // Scales of Truth (Sorting)
+        let activeTruthItem = null;
+        function selectTruthItem(item) {
+            document.querySelectorAll('.truth-item').forEach(i => i.style.borderColor = 'rgba(255,255,255,0.1)');
+            item.style.borderColor = '#D4AF37';
+            activeTruthItem = item;
+        }
+
+        let sortedItems = 0;
+        function dropTruthItem(zoneType) {
+            if(!activeTruthItem) return;
+            const itemType = activeTruthItem.getAttribute('data-type');
+            const fb = document.getElementById('scales-feedback');
+            
+            if(itemType === zoneType) {
+                document.getElementById(`zone-${zoneType}`).appendChild(activeTruthItem);
+                activeTruthItem.style.borderColor = 'rgba(255,255,255,0.1)';
+                activeTruthItem.onclick = null; // disable clicking once sorted
+                activeTruthItem.style.cursor = 'default';
+                activeTruthItem = null;
+                fb.innerText = "Rightfully judged.";
+                fb.style.color = "#2b9348";
+                sortedItems++;
+                
+                if(sortedItems === 4) {
+                    fb.innerText = "All statements judged correctly.";
+                    setTimeout(() => nextStep(), 2000);
+                }
+            } else {
+                fb.innerText = "Incorrect. Reflect on the meaning.";
+                fb.style.color = "#722F37";
+            }
+        }
+
+        // Journal Actions
+        function clearJournal() {
+            if(confirm("Erase all reflections?")) document.getElementById('journal-textarea').value = '';
+        }
+        function downloadJournal() {
+            const text = document.getElementById('journal-textarea').value;
+            if(!text.trim()) return alert("Your journal is empty.");
+            const blob = new Blob([text], { type: 'text/plain' });
+            const anchor = document.createElement('a'); 
+            anchor.download = `Wolfaith_Journal.txt`;
+            anchor.href = window.URL.createObjectURL(blob); 
+            anchor.style.display = 'none';
+            document.body.appendChild(anchor); anchor.click(); document.body.removeChild(anchor);
+        }
+    </script>
+</body>
+</html>
